@@ -1,0 +1,11 @@
+TARGETNAME=uniremote_lite_capture_probe
+TARGETTYPE=PROGRAM
+
+USE_MSVCRT=1
+UMTYPE=console
+
+SOURCES=main.cpp
+
+UMLIBS=$(SDK_LIB_PATH)\gdi32.lib    \
+       $(SDK_LIB_PATH)\user32.lib   \
+       $(SDK_LIB_PATH)\kernel32.lib

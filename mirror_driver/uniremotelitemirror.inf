@@ -1,0 +1,86 @@
+; uniremotelitemirror.inf
+
+[Version]
+Signature="$Windows NT$"
+Provider=%ProviderName%
+Class=Display
+ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
+DriverVer=04/15/2026,1.0.0.1
+
+[DestinationDirs]
+DefaultDestDir   = 11
+UniRemoteLiteMirror.Files11 = 11
+UniRemoteLiteMirror.Files12 = 12
+
+[SourceDisksNames]
+1 = %DiskId%,,,""
+
+[SourceDisksFiles]
+uniremotelitemirror.sys = 1
+uniremotelitemirror.dll = 1
+
+[Manufacturer]
+%ProviderName%=UniRemoteLite,NTx86,NTamd64
+
+[UniRemoteLite.NTx86]
+%UniRemoteLiteMirrorDesc%=UniRemoteLiteMirror_Inst,6F70361E-AD32-4D82-93A1-6F44F0B5B111
+
+[UniRemoteLite.NTamd64]
+%UniRemoteLiteMirrorDesc%=UniRemoteLiteMirror_Inst,6F70361E-AD32-4D82-93A1-6F44F0B5B111
+
+[UniRemoteLiteMirror_Inst]
+CopyFiles = UniRemoteLiteMirror.Files11, UniRemoteLiteMirror.Files12
+
+[UniRemoteLiteMirror_Inst.Services]
+AddService = uniremotelitemirror,0x00000002,UniRemoteLiteMirror_Service, UniRemoteLiteMirror_EventLog_Inst
+
+[UniRemoteLiteMirror_Service]
+ServiceType = %SERVICE_KERNEL_DRIVER%
+StartType = %SERVICE_SYSTEM_START%
+ErrorControl = %SERVICE_ERROR_IGNORE%
+LoadOrderGroup = Video
+ServiceBinary = %12%\uniremotelitemirror.sys
+
+[UniRemoteLiteMirror.Files11]
+uniremotelitemirror.dll
+
+[UniRemoteLiteMirror.Files12]
+uniremotelitemirror.sys
+
+[UniRemoteLiteMirror_EventLog_Inst]
+AddReg = UniRemoteLiteMirror_EventLog_Inst.AddReg
+
+[UniRemoteLiteMirror_EventLog_Inst.AddReg]
+HKR,,EventMessageFile,%REG_EXPAND_SZ%,"%%SystemRoot%%\System32\IoLogMsg.dll;%SystemRoot%\System32\drivers\uniremotelitemirror.sys"
+HKR,,TypesSupported,%REG_DWORD%,7
+
+[UniRemoteLiteMirror_Inst.SoftwareSettings]
+AddReg = UniRemoteLiteMirror_SoftwareDeviceSettings
+
+[UniRemoteLiteMirror_SoftwareDeviceSettings]
+HKR,,MirrorDriver,%REG_DWORD%,1
+HKR,,InstalledDisplayDrivers,%REG_MULTI_SZ%,uniremotelitemirror
+HKR,,VgaCompatible,%REG_DWORD%,0
+HKR,,Attach.ToDesktop,%REG_DWORD%,0
+
+[UniRemoteLiteMirror_Inst.OpenGLSoftwareSettings]
+AddReg = UniRemoteLiteMirror_OpenGLSoftwareSettings
+
+[UniRemoteLiteMirror_OpenGLSoftwareSettings]
+
+[UniRemoteLiteMirror_Inst.GeneralConfigData]
+MaximumNumberOfDevices = 1
+KeepExistingDriverEnabled = 1
+
+[Strings]
+ProviderName = "UniRemoteLite Mirror"
+UniRemoteLiteMirrorDesc = "UniRemoteLite Mirror Driver"
+DiskId = "UniRemoteLite Mirror Installation Disk"
+
+SERVICE_SYSTEM_START = 0x1
+SERVICE_KERNEL_DRIVER = 0x1
+SERVICE_ERROR_IGNORE = 0x0
+
+REG_EXPAND_SZ = 0x00020000
+REG_DWORD = 0x00010001
+REG_MULTI_SZ = 0x00010000

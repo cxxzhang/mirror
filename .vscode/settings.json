@@ -1,0 +1,9 @@
+{
+  "files.associations": {
+    "sources": "makefile",
+    "dirs": "makefile",
+    "*.rc": "cpp"
+  },
+  "terminal.integrated.defaultProfile.windows": "Command Prompt",
+  "C_Cpp.intelliSenseEngineFallback": "Enabled"
+}

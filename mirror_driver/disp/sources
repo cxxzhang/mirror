@@ -1,0 +1,18 @@
+TARGETNAME=uniremotelitemirror
+TARGETTYPE=GDI_DRIVER
+
+TARGETLIBS=$(TARGETLIBS) $(SDK_LIB_PATH)\libcntpr.lib $(DDK_LIB_PATH)\ntoskrnl.lib
+
+!IFNDEF MSC_WARNING_LEVEL
+MSC_WARNING_LEVEL=/W4
+!ENDIF
+
+LINKER_FLAGS=$(LINKER_FLAGS) /WX:NO
+
+INCLUDES=$(DDK_INC_PATH)
+
+SOURCES=uniremotelite_mirror_disp_all.c \
+        helper_static.c    \
+        uniremotelitemirror.rc
+
+TARGET_DESTINATION=retail

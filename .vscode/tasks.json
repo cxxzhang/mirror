@@ -1,0 +1,185 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "WDK7600 Build x64",
+      "type": "shell",
+      "command": "call C:\\WinDDK\\7600.16385.1\\bin\\setenv.bat C:\\WinDDK\\7600.16385.1 fre x64 WIN7 && cd /d ${workspaceFolder}\\mirror_driver\\disp && build -eZ",
+      "options": {
+        "cwd": "${workspaceFolder}\\mirror_driver\\disp",
+        "shell": {
+          "executable": "C:\\Windows\\System32\\cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "WDK7600 Rebuild x64",
+      "type": "shell",
+      "command": "call C:\\WinDDK\\7600.16385.1\\bin\\setenv.bat C:\\WinDDK\\7600.16385.1 fre x64 WIN7 && cd /d ${workspaceFolder}\\mirror_driver\\disp && build -ceZ",
+      "options": {
+        "cwd": "${workspaceFolder}\\mirror_driver\\disp",
+        "shell": {
+          "executable": "C:\\Windows\\System32\\cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "WDK7600 Clean x64",
+      "type": "shell",
+      "command": "call C:\\WinDDK\\7600.16385.1\\bin\\setenv.bat C:\\WinDDK\\7600.16385.1 fre x64 WIN7 && cd /d ${workspaceFolder}\\mirror_driver\\disp && build -cZ",
+      "options": {
+        "cwd": "${workspaceFolder}\\mirror_driver\\disp",
+        "shell": {
+          "executable": "C:\\Windows\\System32\\cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "WDK7600 Shell x64",
+      "type": "shell",
+      "command": "call C:\\WinDDK\\7600.16385.1\\bin\\setenv.bat C:\\WinDDK\\7600.16385.1 fre x64 WIN7 && cd /d ${workspaceFolder}\\mirror_driver\\disp",
+      "options": {
+        "cwd": "${workspaceFolder}\\mirror_driver\\disp",
+        "shell": {
+          "executable": "C:\\Windows\\System32\\cmd.exe",
+          "args": [
+            "/d",
+            "/k"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "WDK7600 Build x86",
+      "type": "shell",
+      "command": "call C:\\WinDDK\\7600.16385.1\\bin\\setenv.bat C:\\WinDDK\\7600.16385.1 fre x86 WIN7 && cd /d ${workspaceFolder}\\mirror_driver\\disp && build -eZ",
+      "options": {
+        "cwd": "${workspaceFolder}\\mirror_driver\\disp",
+        "shell": {
+          "executable": "C:\\Windows\\System32\\cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "WDK7600 Rebuild x86",
+      "type": "shell",
+      "command": "call C:\\WinDDK\\7600.16385.1\\bin\\setenv.bat C:\\WinDDK\\7600.16385.1 fre x86 WIN7 && cd /d ${workspaceFolder}\\mirror_driver\\disp && build -ceZ",
+      "options": {
+        "cwd": "${workspaceFolder}\\mirror_driver\\disp",
+        "shell": {
+          "executable": "C:\\Windows\\System32\\cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": [
+        "$msCompile"
+      ]
+    },
+    {
+      "label": "WDK7600 Clean x86",
+      "type": "shell",
+      "command": "call C:\\WinDDK\\7600.16385.1\\bin\\setenv.bat C:\\WinDDK\\7600.16385.1 fre x86 WIN7 && cd /d ${workspaceFolder}\\mirror_driver\\disp && build -cZ",
+      "options": {
+        "cwd": "${workspaceFolder}\\mirror_driver\\disp",
+        "shell": {
+          "executable": "C:\\Windows\\System32\\cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "WDK7600 Shell x86",
+      "type": "shell",
+      "command": "call C:\\WinDDK\\7600.16385.1\\bin\\setenv.bat C:\\WinDDK\\7600.16385.1 fre x86 WIN7 && cd /d ${workspaceFolder}\\mirror_driver\\disp",
+      "options": {
+        "cwd": "${workspaceFolder}\\mirror_driver\\disp",
+        "shell": {
+          "executable": "C:\\Windows\\System32\\cmd.exe",
+          "args": [
+            "/d",
+            "/k"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": false
+      },
+      "problemMatcher": []
+    }
+  ]
+}

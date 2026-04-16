@@ -1,0 +1,11 @@
+TARGETNAME=uniremotelitemirror
+TARGETTYPE=DRIVER
+
+TARGET_DESTINATION=retail
+
+TARGETLIBS=$(DDK_LIB_PATH)\videoprt.lib
+
+INCLUDES=$(DDK_INC_PATH)
+
+SOURCES=uniremotelitemirror_mini.c \
+        uniremotelitemirror.rc

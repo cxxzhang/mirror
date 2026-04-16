@@ -1,0 +1,62 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "WinDDK7600-x64",
+      "intelliSenseMode": "windows-msvc-x64",
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "includePath": [
+        "${workspaceFolder}/**",
+        "C:/WinDDK/7600.16385.1/inc/api",
+        "C:/WinDDK/7600.16385.1/inc/ddk",
+        "C:/WinDDK/7600.16385.1/inc/crt"
+      ],
+      "browse": {
+        "path": [
+          "${workspaceFolder}",
+          "C:/WinDDK/7600.16385.1/inc/api",
+          "C:/WinDDK/7600.16385.1/inc/ddk",
+          "C:/WinDDK/7600.16385.1/inc/crt"
+        ],
+        "limitSymbolsToIncludedHeaders": true
+      },
+      "defines": [
+        "_WIN64",
+        "_AMD64_",
+        "AMD64",
+        "WIN32=100",
+        "_WIN32_WINNT=0x0601",
+        "WINVER=0x0601"
+      ]
+    },
+    {
+      "name": "WinDDK7600-x86",
+      "intelliSenseMode": "windows-msvc-x86",
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "includePath": [
+        "${workspaceFolder}/**",
+        "C:/WinDDK/7600.16385.1/inc/api",
+        "C:/WinDDK/7600.16385.1/inc/ddk",
+        "C:/WinDDK/7600.16385.1/inc/crt"
+      ],
+      "browse": {
+        "path": [
+          "${workspaceFolder}",
+          "C:/WinDDK/7600.16385.1/inc/api",
+          "C:/WinDDK/7600.16385.1/inc/ddk",
+          "C:/WinDDK/7600.16385.1/inc/crt"
+        ],
+        "limitSymbolsToIncludedHeaders": true
+      },
+      "defines": [
+        "_X86_",
+        "X86",
+        "WIN32=100",
+        "_WIN32_WINNT=0x0601",
+        "WINVER=0x0601"
+      ]
+    }
+  ]
+}

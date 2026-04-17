@@ -1,0 +1,13 @@
+LIBRARY uniremotelitemirrorhelper
+
+EXPORTS
+    CreateMemMap     @1
+    DeleteMemMap     @2
+    GetInterruptTime @3
+    GetKernelMen     @4
+    MapEvent         @5
+    MapMem           @6
+    SignalEvent      @7
+    UmMapMem         @8
+    UnmapEvent       @9
+    UnsignalEvent    @10

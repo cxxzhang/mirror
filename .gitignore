@@ -1,8 +1,13 @@
-mirror_driver/disp/buildfre_win7_*.log
-mirror_driver/disp/objfre_win7_*/
-mirror_driver/disp/buildchk_*.log
-mirror_driver/disp/objchk_*/
+**/buildchk_*.log
+**/buildfre_*.log
+**/objchk_*/
+**/objfre_*/
 
+x86/*.id0
+x86/*.id1
+x86/*.id2
+x86/*.nam
+x86/*.til
 x64/*.id0
 x64/*.id1
 x64/*.id2

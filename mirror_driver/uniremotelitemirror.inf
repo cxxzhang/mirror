@@ -18,6 +18,7 @@ UniRemoteLiteMirror.Files12 = 12
 [SourceDisksFiles]
 uniremotelitemirror.sys = 1
 uniremotelitemirror.dll = 1
+uniremotelitemirrorhelper.dll = 1
 
 [Manufacturer]
 %ProviderName%=UniRemoteLite,NTx86,NTamd64
@@ -42,6 +43,7 @@ LoadOrderGroup = Video
 ServiceBinary = %12%\uniremotelitemirror.sys
 
 [UniRemoteLiteMirror.Files11]
+uniremotelitemirrorhelper.dll
 uniremotelitemirror.dll
 
 [UniRemoteLiteMirror.Files12]

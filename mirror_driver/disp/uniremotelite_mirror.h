@@ -68,6 +68,8 @@ typedef signed __int32 int32_t;
 #define UNIREMOTELITE_MIRROR_HELPER_CALL                  __stdcall
 #endif
 
+#define UNIREMOTELITE_MIRROR_HELPER_DLL_NAME              L"uniremotelitemirrorhelper.dll"
+
 #define UNIREMOTELITE_MIRROR_SCREEN_CHANGE_MAX_RECORDS    0x186A0u
 #define UNIREMOTELITE_MIRROR_SCREEN_CHANGE_RECORD_SIZE    0x30u
 #define UNIREMOTELITE_MIRROR_SCREEN_CHANGE_MAPPING_BYTES  0x493E40u
@@ -78,21 +80,6 @@ typedef signed __int32 int32_t;
 #define STANDARD_DEBUG_PREFIX                             "FRAMEBUF: "
 #define ALLOC_TAG                                         'bfDD'
 #define MAX_CLUT_SIZE                                     (sizeof(VIDEO_CLUT) + (sizeof(ULONG) * 256))
-
-#ifndef UNIREMOTELITE_MIRROR_STATIC_HELPER
-#error "This recreated build requires UNIREMOTELITE_MIRROR_STATIC_HELPER to avoid external omirhelp.dll dependencies."
-#endif
-
-void *UNIREMOTELITE_MIRROR_HELPER_CALL UniRemoteLiteMirrorStaticCreateMemMap(ULONG size, ULONG tag);
-void *UNIREMOTELITE_MIRROR_HELPER_CALL UniRemoteLiteMirrorStaticMapMem(void *mapping);
-void UNIREMOTELITE_MIRROR_HELPER_CALL UniRemoteLiteMirrorStaticUmMapMem(void *mapping, void *user_va);
-void UNIREMOTELITE_MIRROR_HELPER_CALL UniRemoteLiteMirrorStaticDeleteMemMap(void *mapping);
-void *UNIREMOTELITE_MIRROR_HELPER_CALL UniRemoteLiteMirrorStaticGetKernelMen(void *mapping);
-LONG UNIREMOTELITE_MIRROR_HELPER_CALL UniRemoteLiteMirrorStaticSignalEvent(void *mapped_event);
-LONG __stdcall UniRemoteLiteMirrorStaticUnsignalEvent(void *mapped_event);
-void *UNIREMOTELITE_MIRROR_HELPER_CALL UniRemoteLiteMirrorStaticMapEvent(ULONG_PTR raw_handle);
-LONG_PTR __stdcall UniRemoteLiteMirrorStaticUnmapEvent(void *mapped_event);
-ULONGLONG UNIREMOTELITE_MIRROR_HELPER_CALL UniRemoteLiteMirrorStaticGetInterruptTime(void);
 
 enum {
     UNIREMOTELITE_MIRROR_ESCAPE_QUERY_VERSION              = 0x1F000,
@@ -228,7 +215,7 @@ extern DRVFN g_DrvFnTable[25];
 
 #if DBG
 #define DISPDBG(arg) DispDebugPrint arg
-#define RIP(x) { DispDebugPrint(0, x); EngDebugBreak(); }
+#define RIP(x) { DispDebugPrint(0, x); }
 #else
 #define DISPDBG(arg)
 #define RIP(x)

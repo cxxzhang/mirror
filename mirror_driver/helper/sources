@@ -1,0 +1,19 @@
+TARGETNAME=uniremotelitemirrorhelper
+TARGETTYPE=EXPORT_DRIVER
+MAKEDLL=1
+
+TARGETLIBS=$(TARGETLIBS) $(DDK_LIB_PATH)\ntoskrnl.lib
+
+!IFNDEF MSC_WARNING_LEVEL
+MSC_WARNING_LEVEL=/W4
+!ENDIF
+
+LINKER_FLAGS=$(LINKER_FLAGS) /WX:NO
+
+INCLUDES=$(DDK_INC_PATH)
+
+SOURCES=uniremotelitemirrorhelper.c
+
+POST_BUILD_CMD=powershell -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path -LiteralPath '$(OBJ_PATH)\$(O)\$(TARGETNAME).dll') { Remove-Item -LiteralPath '$(OBJ_PATH)\$(O)\$(TARGETNAME).dll' -Force }; Move-Item -LiteralPath '$(OBJ_PATH)\$(O)\$(TARGETNAME).sys' -Destination '$(OBJ_PATH)\$(O)\$(TARGETNAME).dll' -Force"
+
+TARGET_DESTINATION=retail

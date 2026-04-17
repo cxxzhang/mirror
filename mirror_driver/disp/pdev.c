@@ -27,6 +27,94 @@
                        HOOK_PLGBLT           | \
                        HOOK_STRETCHBLTROP)
 
+static VOID UniRemoteLiteMirrorUnloadHelper(PPDEV ppdev)
+{
+    if (!ppdev) {
+        return;
+    }
+
+    ppdev->fnCreateMemMap = NULL;
+    ppdev->fnMapMem = NULL;
+    ppdev->fnUmMapMem = NULL;
+    ppdev->fnDeleteMemMap = NULL;
+    ppdev->fnGetKernelMen = NULL;
+    ppdev->fnSignalEvent = NULL;
+    ppdev->fnUnsignalEvent = NULL;
+    ppdev->fnMapEvent = NULL;
+    ppdev->fnUnmapEvent = NULL;
+    ppdev->fnGetInterruptTime = NULL;
+
+    if (ppdev->hHelperModule) {
+        EngUnloadImage(ppdev->hHelperModule);
+        ppdev->hHelperModule = NULL;
+    }
+}
+
+/* x86 fre treats data-pointer to function-pointer casts from EngFindImageProcAddress as C4055. */
+#pragma warning(push)
+#pragma warning(disable: 4055 4127)
+static BOOL UniRemoteLiteMirrorLoadHelper(PPDEV ppdev)
+{
+    PVOID proc;
+    HANDLE hDataModule;
+    PVOID mappedBase;
+    ULONG mappedSize;
+
+    if (!ppdev) {
+        return FALSE;
+    }
+
+    hDataModule = EngLoadModule((LPWSTR)UNIREMOTELITE_MIRROR_HELPER_DLL_NAME);
+    if (!hDataModule) {
+        DispDebugPrint(0, "DISP EngLoadModule failed for %ws\n", UNIREMOTELITE_MIRROR_HELPER_DLL_NAME);
+    } else {
+        mappedSize = 0;
+        mappedBase = EngMapModule(hDataModule, &mappedSize);
+        DispDebugPrint(0,
+                       "DISP EngLoadModule ok for %ws, base=%p size=%lu\n",
+                       UNIREMOTELITE_MIRROR_HELPER_DLL_NAME,
+                       mappedBase,
+                       mappedSize);
+        EngFreeModule(hDataModule);
+    }
+
+    ppdev->hHelperModule = EngLoadImage((LPWSTR)UNIREMOTELITE_MIRROR_HELPER_DLL_NAME);
+    if (!ppdev->hHelperModule) {
+        DispDebugPrint(0, "DISP EngLoadImage failed for %ws\n", UNIREMOTELITE_MIRROR_HELPER_DLL_NAME);
+        return FALSE;
+    }
+
+#define LOAD_HELPER_PROC(field, type, name)                                   \
+    do {                                                                      \
+        proc = EngFindImageProcAddress(ppdev->hHelperModule, (LPSTR)(name));  \
+        if (!proc) {                                                          \
+            DispDebugPrint(0, "DISP missing helper export %s\n", (name));     \
+            goto failure;                                                     \
+        }                                                                     \
+        ppdev->field = (type)proc;                                            \
+    } while (0)
+
+    LOAD_HELPER_PROC(fnCreateMemMap, UNIREMOTELITE_MIRROR_CREATE_MEMMAP_FN, "CreateMemMap");
+    LOAD_HELPER_PROC(fnMapMem, UNIREMOTELITE_MIRROR_MAPMEM_FN, "MapMem");
+    LOAD_HELPER_PROC(fnUmMapMem, UNIREMOTELITE_MIRROR_UNMAPMEM_FN, "UmMapMem");
+    LOAD_HELPER_PROC(fnDeleteMemMap, UNIREMOTELITE_MIRROR_DELETE_MEMMAP_FN, "DeleteMemMap");
+    LOAD_HELPER_PROC(fnGetKernelMen, UNIREMOTELITE_MIRROR_GET_KERNELMEM_FN, "GetKernelMen");
+    LOAD_HELPER_PROC(fnSignalEvent, UNIREMOTELITE_MIRROR_SIGNAL_EVENT_FN, "SignalEvent");
+    LOAD_HELPER_PROC(fnUnsignalEvent, UNIREMOTELITE_MIRROR_UNSIGNAL_EVENT_FN, "UnsignalEvent");
+    LOAD_HELPER_PROC(fnMapEvent, UNIREMOTELITE_MIRROR_MAP_EVENT_FN, "MapEvent");
+    LOAD_HELPER_PROC(fnUnmapEvent, UNIREMOTELITE_MIRROR_UNMAP_EVENT_FN, "UnmapEvent");
+    LOAD_HELPER_PROC(fnGetInterruptTime, UNIREMOTELITE_MIRROR_GET_INTERRUPT_TIME_FN, "GetInterruptTime");
+
+#undef LOAD_HELPER_PROC
+    DispDebugPrint(0, "DISP helper loaded: %ws\n", UNIREMOTELITE_MIRROR_HELPER_DLL_NAME);
+    return TRUE;
+
+failure:
+    UniRemoteLiteMirrorUnloadHelper(ppdev);
+    return FALSE;
+}
+#pragma warning(pop)
+
 static ULONG UniRemoteLiteMirrorSelectBitmapFormat(ULONG bit_count)
 {
     switch (bit_count) {
@@ -185,6 +273,7 @@ void __stdcall DrvDisablePDEV(DHPDEV dhpdev)
         ppdev->fnUnmapEvent(ppdev->MappedPointerEvent);
         ppdev->MappedPointerEvent = NULL;
     }
+    UniRemoteLiteMirrorUnloadHelper(ppdev);
     EngFreeMem(ppdev);
 }
 
@@ -218,7 +307,6 @@ DHPDEV __stdcall DrvEnablePDEV(
     ppdev = (PPDEV)EngAllocMem(FL_ZERO_MEMORY, sizeof(*ppdev), ALLOC_TAG);
     if (!ppdev) {
         DispDebugPrint(0, "DISP DrvEnablePDEV failed EngAllocMem\n");
-        EngDebugBreak();
         return NULL;
     }
 
@@ -237,27 +325,10 @@ DHPDEV __stdcall DrvEnablePDEV(
         goto failure;
     }
 
-    DispDebugPrint(0, "Attempt to initialize helper\n");
-    ppdev->fnCreateMemMap = (UNIREMOTELITE_MIRROR_CREATE_MEMMAP_FN)UniRemoteLiteMirrorStaticCreateMemMap;
-    ppdev->fnMapMem = (UNIREMOTELITE_MIRROR_MAPMEM_FN)UniRemoteLiteMirrorStaticMapMem;
-    ppdev->fnUmMapMem = (UNIREMOTELITE_MIRROR_UNMAPMEM_FN)UniRemoteLiteMirrorStaticUmMapMem;
-    ppdev->fnDeleteMemMap = (UNIREMOTELITE_MIRROR_DELETE_MEMMAP_FN)UniRemoteLiteMirrorStaticDeleteMemMap;
-    ppdev->fnGetKernelMen = (UNIREMOTELITE_MIRROR_GET_KERNELMEM_FN)UniRemoteLiteMirrorStaticGetKernelMen;
-    ppdev->fnMapEvent = (UNIREMOTELITE_MIRROR_MAP_EVENT_FN)UniRemoteLiteMirrorStaticMapEvent;
-    ppdev->fnUnmapEvent = (UNIREMOTELITE_MIRROR_UNMAP_EVENT_FN)UniRemoteLiteMirrorStaticUnmapEvent;
-    ppdev->fnSignalEvent = (UNIREMOTELITE_MIRROR_SIGNAL_EVENT_FN)UniRemoteLiteMirrorStaticSignalEvent;
-    ppdev->fnUnsignalEvent = (UNIREMOTELITE_MIRROR_UNSIGNAL_EVENT_FN)UniRemoteLiteMirrorStaticUnsignalEvent;
-    ppdev->fnGetInterruptTime = (UNIREMOTELITE_MIRROR_GET_INTERRUPT_TIME_FN)UniRemoteLiteMirrorStaticGetInterruptTime;
-
-    if (!ppdev->fnCreateMemMap || !ppdev->fnMapMem || !ppdev->fnUmMapMem ||
-        !ppdev->fnDeleteMemMap || !ppdev->fnGetKernelMen || !ppdev->fnMapEvent ||
-        !ppdev->fnUnmapEvent || !ppdev->fnSignalEvent || !ppdev->fnUnsignalEvent ||
-        !ppdev->fnGetInterruptTime) {
-        DispDebugPrint(0, "DISP EngFindImageProcAddress failed\n");
+    if (!UniRemoteLiteMirrorLoadHelper(ppdev)) {
+        DispDebugPrint(0, "DISP helper load failed\n");
         goto failure;
     }
-
-    DispDebugPrint(0, "Helper initialization success\n");
     if (cjDevInfo < sizeof(DEVINFO) || cjCaps < sizeof(GDIINFO)) {
         DispDebugPrint(0, "DISP DrvEnablePDEV failed: insufficient pDevInfo memory\n");
         goto failure;
@@ -266,7 +337,9 @@ DHPDEV __stdcall DrvEnablePDEV(
     memmove(pdi, &dev_info, sizeof(dev_info));
     memmove(pdevcaps, &gdi_info, sizeof(gdi_info));
 
-    ppdev->ScreenChangeMapHandle = ppdev->fnCreateMemMap(UNIREMOTELITE_MIRROR_SCREEN_CHANGE_MAPPING_BYTES, UNIREMOTELITE_MIRROR_MEMMAP_TAG);
+    ppdev->ScreenChangeMapHandle = ppdev->fnCreateMemMap(
+        UNIREMOTELITE_MIRROR_SCREEN_CHANGE_MAPPING_BYTES,
+        UNIREMOTELITE_MIRROR_MEMMAP_TAG);
     if (!ppdev->ScreenChangeMapHandle) {
         DispDebugPrint(0, "DISP DrvEnablePDEV failed: create SCREENCHANGELIST memory\n");
         goto failure;
@@ -295,6 +368,7 @@ failure:
         ppdev->fnDeleteMemMap(ppdev->ScreenChangeMapHandle);
         ppdev->ScreenChangeMapHandle = NULL;
     }
+    UniRemoteLiteMirrorUnloadHelper(ppdev);
     EngFreeMem(ppdev);
     return NULL;
 }
@@ -349,21 +423,18 @@ HSURF __stdcall DrvEnableSurface(DHPDEV dhpdev)
         UNIREMOTELITE_MIRROR_MEMMAP_TAG);
     if (!ppdev->VideoMemoryMapHandle) {
         DispDebugPrint(0, "DISP DrvEnableSurface failed CreateMemMap_FN\n");
-        EngDebugBreak();
         goto cleanup;
     }
 
     dhsurf = (DHSURF)ppdev->fnGetKernelMen(ppdev->VideoMemoryMapHandle);
     if (!dhsurf) {
         DispDebugPrint(0, "DISP DrvEnableSurface failed GetKernelMen_FN\n");
-        EngDebugBreak();
         goto cleanup;
     }
 
     hsurf = EngCreateDeviceSurface(dhsurf, sizl, iBitmapFormat);
     if (!hsurf) {
         DispDebugPrint(0, "DISP DrvEnableSurface failed EngCreateBitmap\n");
-        EngDebugBreak();
         goto cleanup;
     }
 
@@ -377,7 +448,6 @@ HSURF __stdcall DrvEnableSurface(DHPDEV dhpdev)
             (LONG)ppdev->lDeltaScreen,
             NULL)) {
         DispDebugPrint(0, "DISP DrvEnableSurface failed EngModifySurface\n");
-        EngDebugBreak();
         goto cleanup;
     }
 

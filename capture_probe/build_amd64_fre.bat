@@ -8,7 +8,7 @@ if not exist "%DDKROOT%\bin\setenv.bat" (
     exit /b 1
 )
 
-call %DDKROOT%\bin\setenv.bat %DDKROOT% fre x64 WIN7 no_oacr
+call %DDKROOT%\bin\setenv.bat %DDKROOT% fre x64 WNET no_oacr
 if errorlevel 1 exit /b %ERRORLEVEL%
 
 cd /d "%SCRIPT_DIR%"

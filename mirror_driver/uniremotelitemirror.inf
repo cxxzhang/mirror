@@ -6,6 +6,7 @@ Provider=%ProviderName%
 Class=Display
 ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
 DriverVer=04/15/2026,1.0.0.1
+CatalogFile=uniremotelitemirror.cat
 
 [DestinationDirs]
 DefaultDestDir   = 11
